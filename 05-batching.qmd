@@ -91,7 +91,7 @@ Why B=16 over the other obvious candidates:
 
 ## Napkin math breakdown of a single config
 
-We're only showing the math for one batch, B=16, because the rest of the curve doesn't change the answer. There's a separate, equally important question we're parking until after this walkthrough: whether running 8 GPUs as one tensor-parallel group is even the right structure as  we tested TP4, TP8, and TP16 configs. We'll come back to it once the per-batch math is anchored, because that answer matters more than batch size does.
+We're only showing the math for one batch, B=16, because that was the operating point where we observed the highest utilization without exhausting the cache. There's a separate question we're parking until after this walkthrough: whether running 8 GPUs as one tensor-parallel group is even the right structure: we tested TP4, TP8, and TP16 configs. We'll come back to it once the per-batch math is anchored, because that answer matters more than batch size does.
 
 With this breakdown, you'll get critical SLA values like tokens per second, aggregate output tokens per second, processed throughput per node, cost per million processed tokens, and time to first token. We'll derive each one from first-principles math, then confirm it matches the load test. You should do this exercise for your own config.
 
@@ -162,7 +162,7 @@ napkin per_pass_time = 5.2 ms fixed + 8.0 ms × 0.5 overlap
 
 That's 4× off measurement, and it's worth pausing on *why*. The napkin smuggles in two optimistic fudge factors: a 50% MBU assumption ( in reality its is closer to 13% on vLLM + MoE + 80K context) and a handwavey overlap factor. Each one is off by roughly 2×; compounded, they account for the full 4× gap.
 
-Later in the blog we have Warnings for engineers section which mentions that first-principles napkins routinely miss real inference stacks by 2–10×. I am not saying don't do napkin math, I am saying that you could use* napkin as a sanity check but use the empirical fit as the predictor, and always carry both.* 
+Later in the blog we have Warnings for engineers section which mentions that first-principles napkins routinely miss real inference stacks by 2–10×. I am not saying don't do napkin math, I am saying that you could use *napkin as a sanity check but use the empirical fit as the predictor, and always carry both.* 
 
 **Step 4: Per-stream TPS:**
 

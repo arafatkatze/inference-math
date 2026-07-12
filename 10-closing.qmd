@@ -26,4 +26,4 @@ Reach out by email ([arafat.da.khan@gmail.com](mailto:arafat.da.khan@gmail.com))
 
 I am very thankful to the inference providers namely Coreweave, Fireworks and Baseten,  who helped me understand both the pricing and GPU configurations. 
 
-Special thanks to [Katya Ivshina](https://www.instagram.com/katya.ivshina/), Philip Kiely, Saoud, Alex, John, Robin, Dominic, Max and the incredible cline team who offered generous feedback and most importantly gave me the freedom to pursue my genuine intellectual curiosity. 
+Special thanks to [Katya Ivshina](https://katyaivshina.com/), Philip Kiely, Saoud, Alex, John, Robin, Dominic, Max and the incredible cline team who offered generous feedback and most importantly gave me the freedom to pursue my genuine intellectual curiosity. 
