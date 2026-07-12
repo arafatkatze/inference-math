@@ -1,6 +1,10 @@
 # Preface {.unnumbered}
 
-I wrote this blog because I can’t find this information anywhere else. This is a single post that covers both the math of LLM inference and the actual dollars, grounded in production traffic and real numbers from inference provider negotiations. If you're trying to figure out whether self-hosting an open-weight model saves you money, this is for you.
+If you believe that cheap open weight models are the future then this blog is for you, we all know the why, but I will show you the how grounded in the economics behind it.
+
+I wrote this because I can’t find this information in this form anywhere else. This is a single and arguably the only post that covers both the math of LLM inference and the dollars, grounded in production traffic and real numbers from inference provider negotiations.
+
+If you find any errors in the math of this book, I will personally send you a printed copy of the book version and add you in credits section at the end.
 
 ## Who is this for?
 
