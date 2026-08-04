@@ -11,7 +11,7 @@ Cline's traffic shape (from three days of our gateway data):
 | P99 (peak hour) | 3.8 | 111 | ~327K |
 | Estimated trough (overnight) | — | — | ~110K |
 
-![Size fixed self-hosted capacity to the traffic trough and use elastic API spillover for peaks](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/traffic-trough.jpg)
+![Size fixed self-hosted capacity to the traffic trough and use elastic API spillover for peaks](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870878/inference-math/traffic-trough.jpg)
 
 To keep all replicas at 100% utilization, we size at ~the trough:
 
@@ -22,7 +22,7 @@ N ≤ 4 replicas (= 2 physical 8-GPU boxes)
 
 4 TP4 replicas (2 physical boxes) is the largest fleet that runs 100% utilized 24/7. Everything above flows to the API via LiteLLM.
 
-![Routing the steady traffic floor to self-hosted replicas and spilling peaks to an API](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/litellm-routing.jpg)
+![Routing the steady traffic floor to self-hosted replicas and spilling peaks to an API](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870879/inference-math/litellm-routing.jpg)
 
 ```javascript
 Self-host (4 TP4 replicas, 100% utilized):

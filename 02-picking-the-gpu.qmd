@@ -10,7 +10,7 @@ Here’s what you need to know about it:
 
 - Total GPU memory is 192 GB * 8 = 1,536 GB (~1.5 TB) per 8-GPU node
 
-![Eight B200 GPUs connected over NVLink act as one inference node](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/b200-node.jpg)
+![Eight B200 GPUs connected over NVLink act as one inference node](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870870/inference-math/b200-node.jpg)
 
 ## What does this node actually cost?
 

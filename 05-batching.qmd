@@ -51,11 +51,11 @@ This is a positive-feedback collapse. Aggregate here falls off a cliff, and TTFT
 | **Large batch (the plateau)** | No more amortization left, every byte is per-stream | flat | crashes | HBM bandwidth (per-stream KV) |
 | **Cliff** | Working set exceeds VRAM, eviction cascade | collapses | unusable | KV cache memory |
 
-![Output throughput per GPU from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/output-throughput-per-gpu.jpg)
+![Output throughput per GPU from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785869991/inference-math/output-throughput-per-gpu.jpg)
 
-![Median time to first token from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/ttft-p50.jpg)
+![Median time to first token from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870875/inference-math/ttft-p50.jpg)
 
-![Median cache-hit rate from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/cache-hit-p50.jpg)
+![Median cache-hit rate from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870876/inference-math/cache-hit-p50.jpg)
 
 ## How to pick the right batch size for your config
 
@@ -75,7 +75,7 @@ Our load test was done by the kind folks at CoreWeave. We tested TP4, TP8, and T
 
 We could walk through every batch size from 1 to 64, but the curve does exactly what theory predicted linear climb, bend, plateau, cliff and the only point that matters for cost economics is the plateau: the batch size where aggregate throughput is maximized before per-stream speed collapses.
 
-![Output throughput per GPU across tensor-parallel and batch-size configurations](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/output-throughput-per-gpu.jpg)
+![Output throughput per GPU across tensor-parallel and batch-size configurations](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785869991/inference-math/output-throughput-per-gpu.jpg)
 
 For TP8 + Kimi K2.6 on Cline's workload, that's batch size = 16.
 
@@ -260,7 +260,7 @@ This example of TP8, C 32 (8 GPUs per replica, 32 concurrent users per replica) 
 
 The perfect value we actually used was TP4 c=8 (4 GPUs per replica, 8 concurrent users per replica), and the dollar math gets meaningfully better.
 
-![The same eight-GPU box can run one TP8 replica or two higher-throughput TP4 replicas](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/tp-sharding.jpg)
+![The same eight-GPU box can run one TP8 replica or two higher-throughput TP4 replicas](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870877/inference-math/tp-sharding.jpg)
 
 The same formula chain at TP4 c=8 gives:
 

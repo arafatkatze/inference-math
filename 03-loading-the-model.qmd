@@ -18,7 +18,7 @@ weight_bytes = 1,000,000,000,000 × 0.5 byte = 500 GB
 
 So **3 B200s** technically fit the weights of FP4 quantized model. That's the floor and its enough to load the model into VRAM and nothing more.
 
-![Quantization changes the model's memory requirement and the number of B200s needed](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/quantization-cost-chain.jpg)
+![Quantization changes the model's memory requirement and the number of B200s needed](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870871/inference-math/quantization-cost-chain.jpg)
 
 ## Quantization and Quality
 
