@@ -20,7 +20,7 @@ N ≤ 4 replicas (= 2 physical 8-GPU boxes)
 
 4 TP4 replicas (2 physical boxes) is the largest fleet that runs 100% utilized 24/7. Everything above flows to the API via LiteLLM.
 
-![image](images/litellm-routing.png)
+![Routing the steady traffic floor to self-hosted replicas and spilling peaks to an API](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/litellm-routing.jpg)
 
 ```javascript
 Self-host (4 TP4 replicas, 100% utilized):

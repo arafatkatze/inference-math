@@ -36,9 +36,9 @@ For every (config, concurrency) point in the grid, record:
 
 From these numbers, plot the curves: aggregate throughput vs. concurrency, per-stream TPS vs. concurrency, TTFT vs. concurrency, cache hit rate vs. concurrency, for each GPU config on the same axes. The shape of the curves is what tells you what you're optimizing for. These are a few curves from our load tests 
 
-![Photo from real world load tests on cline shaped traffic](images/ttft-p50.png)
+![Median time to first token across configurations and concurrency levels](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/ttft-p50.jpg)
 
-![Photo from real world load tests on cline shaped traffic](images/cache-hit-p50.png)
+![Median cache-hit rate across configurations and concurrency levels](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/cache-hit-p50.jpg)
 
 ## Who runs the bake off
 

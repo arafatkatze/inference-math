@@ -13,7 +13,7 @@ So we're taking the full 8-GPU B200 node: 1,536 GB of total VRAM. Here's how tha
 
 That ~956 GB is the budget for actually serving users. The next several sections are how we spend it.
 
-![image](images/vram-breakdown.png)
+![How an eight-GPU B200 node's VRAM is divided between weights, activations, and KV cache](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/vram-breakdown.jpg)
 
 ## Serving the model
 
@@ -29,6 +29,8 @@ Here's the TLDR of Decode. LLMs generate one token at a time. The model writes a
 ```
 
 Each loop iteration is one [**forward pass**](https://medium.com/@njorogeofrey73/forward-pass-3f716ed71f19): the input runs through dozens of layers, each layer reads its slice of weights from VRAM and hands its output to the next, and at the end you get a probability distribution over the next token. The model samples one and repeats.
+
+![The iterative next-token decode loop](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/decode-token-loop.jpg)
 
 So inference is just: read weights from VRAM → matrix math → emit a token → repeat.
 
@@ -56,6 +58,8 @@ At 10–12% real-world MBU* ≈ 312–375 tok/s aggregate decode
 ```
 
 So at *small batch sizes*, a full 8-GPU B200 node serving Kimi K2.6 in FP4 hits a theoretical ceiling of roughly 3,125 tokens per second of aggregate decode. 
+
+![Turning memory bandwidth into a theoretical decode throughput ceiling](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/bandwidth-decode-math.jpg)
 
 Decode is sequential so you can't generate token N+1 until token N is done. That's why decode is bandwidth-bound, and why **TPS (tokens per second)** is the metric that decides how fast the output streams. (Exception: [speculative decoding](https://pytorch.org/blog/hitchhikers-guide-speculative-decoding/).)
 
@@ -109,6 +113,8 @@ ridge = peak_flops / peak_bandwidth
 
 So on a B200, a kernel needs to do **~1,250 ops per byte of weight** before compute becomes the bottleneck. Anything less and the math units are sitting idle waiting on HBM.
 
+![The roofline boundary between memory-bound and compute-bound work](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/memory-compute-bounds.jpg)
+
 Now look at where decode and prefill land:
 
 - **Decode (batch=1)**: ~2 FLOPs per byte read (one multiply-add per weight value). Deep in memory-bound territory. ~600× below the ridge. This is *why* decode tok/s is dictated by bandwidth, not flops(as i had mentioned before).
@@ -121,7 +127,9 @@ This is the lens to keep in your head for the rest of the blog. Every optimizati
 
 The next concept you need to learn is prefill. Prefill is when the whole prompt the user throws at you gets read in a large parallel [mat mul operation](https://en.wikipedia.org/wiki/Matrix_multiplication) so that the model can "process it" and give you a response (decode). 
 
-![Photo from the [illustrated transformer](https://jalammar.github.io/illustrated-transformer/)](images/illustrated-transformer.png)
+![Prefill processes all known prompt tokens in parallel](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/prefill-parallel-processing.jpg)
+
+![Photo from the [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/illustrated-transformer.jpg)
 
 ## Why can you do prefill in parallel?
 
@@ -175,13 +183,13 @@ Here's the core problem KV cache solves. Every time the model decodes a new toke
 
 The fix is simple: K and V from past tokens are deterministic functions of those tokens, and the model weights don't change. So the K and V you compute at step 5 are literally the same numbers you'd compute again at step 6, step 7, step 10. Compute once, keep in VRAM, read back on every future step.
 
-![image](images/kv-cache-intuition-1.png)
+![KV cache avoids recomputing key and value vectors from earlier tokens](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/kv-cache-intuition-1.jpg)
 
 The picture above is the main intuition. 
 
 **Insight 2**: the next token's attention only needs the *new* token's query vector and *all past* key/value vectors. New Q every step, but the Ks and Vs from prior steps are reusable forever.
 
-![image](images/kv-cache-intuition-2.png)
+![Each decode step adds one new query while reusing cached keys and values](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/kv-cache-intuition-2.jpg)
 
 So the cache works like this: on token 5, you generate K_5 and V_5 fresh and append them to the K/V buffers. Tokens 1–4 get pulled from cache. On token 6, you append K_6 and V_6 and pull tokens 1–5 from cache. One new pair per step, never recomputed. That's the whole game.
 
@@ -195,6 +203,8 @@ bytes_per_token (MLA) = num_layers × (kv_lora_rank + qk_rope_head_dim) × bytes
                       ≈ 35 KB / token / user
 ```
 
+![How multi-head latent attention reduces KV cache to roughly 35 KB per token per user](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/mla-cache-size.jpg)
+
 ### Cashing in the 956 GB
 
 KV per user = `35 KB × context_length`. Free VRAM = 956 GB. So:
@@ -207,5 +217,7 @@ max_users ≈ 956 GB / (context_length × 35 KB)
 |---|---|---|
 | **80K** (Cline-shaped) | 2.80 GB | ~341 |
 | **32K** (typical chat) | 1.12 GB | ~853 |
+
+![Theoretical concurrent-user capacity at different context lengths](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/kv-cache-capacity-table.jpg)
 
 This is the *theoretical* ceiling, but not the operational ceiling. All of this would only be true if we assume that the entire remaining VRAM was just used for KV cache but the truth is far more complex. We can't actually support 341 users at the same time(we can barely support 32). Now let’s figure the why out in the batching section up next.

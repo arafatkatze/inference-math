@@ -10,6 +10,8 @@ Here’s what you need to know about it:
 
 - Total GPU memory is 192 GB * 8 = 1,536 GB (~1.5 TB) per 8-GPU node
 
+![NVIDIA B200 specifications and the cost of an eight-GPU node](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/b200-gpu-specs.jpg)
+
 ## What does this node actually cost?
 
 Let's lock in one number for the rest of the blog: **\$6 per GPU per hour**. Real B200 pricing in 2026 is closer to \$4 if you just rent the GPUS alone, but rounding up gives us a conservative ceiling, if the math works at \$6, it will work in real life. 

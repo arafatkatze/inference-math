@@ -51,11 +51,13 @@ This is a positive-feedback collapse. Aggregate here falls off a cliff, and TTFT
 | **Large batch (the plateau)** | No more amortization left, every byte is per-stream | flat | crashes | HBM bandwidth (per-stream KV) |
 | **Cliff** | Working set exceeds VRAM, eviction cascade | collapses | unusable | KV cache memory |
 
-![Photo from real world load tests on cline shaped traffic](images/output-throughput-per-gpu.png)
+![The four batching regions: linear climb, bend, plateau, and cliff](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/batching-regions-table.jpg)
 
-![Photo from real world load tests on cline shaped traffic](images/ttft-p50.png)
+![Output throughput per GPU from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/output-throughput-per-gpu.jpg)
 
-![Photo from real world load tests on cline shaped traffic](images/cache-hit-p50.png)
+![Median time to first token from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/ttft-p50.jpg)
+
+![Median cache-hit rate from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/cache-hit-p50.jpg)
 
 ## How to pick the right batch size for your config
 
@@ -75,7 +77,7 @@ Our load test was done by the kind folks at CoreWeave. We tested TP4, TP8, and T
 
 We could walk through every batch size from 1 to 64, but the curve does exactly what theory predicted linear climb, bend, plateau, cliff and the only point that matters for cost economics is the plateau: the batch size where aggregate throughput is maximized before per-stream speed collapses.
 
-![Photo from real world load tests on cline shaped traffic](images/output-throughput-per-gpu.png)
+![Output throughput per GPU across tensor-parallel and batch-size configurations](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/output-throughput-per-gpu.jpg)
 
 For TP8 + Kimi K2.6 on Cline's workload, that's batch size = 16.
 
@@ -94,6 +96,8 @@ Why B=16 over the other obvious candidates:
 We're only showing the math for one batch, B=16, because that was the operating point where we observed the highest utilization without exhausting the cache. There's a separate question we're parking until after this walkthrough: whether running 8 GPUs as one tensor-parallel group is even the right structure: we tested TP4, TP8, and TP16 configs. We'll come back to it once the per-batch math is anchored, because that answer matters more than batch size does.
 
 With this breakdown, you'll get critical SLA values like tokens per second, aggregate output tokens per second, processed throughput per node, cost per million processed tokens, and time to first token. We'll derive each one from first-principles math, then confirm it matches the load test. You should do this exercise for your own config.
+
+![The measured batch-16 configuration and its inference-economics breakdown](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/batch-16-breakdown.jpg)
 
 ## Formula chain
 
