@@ -8,6 +8,8 @@ Self-host + spillover:    $166K / month
 Net discount:             $19K / month (~10% savings)
 ```
 
+![Monthly cost comparison between an all-API deployment and the hybrid self-host plus spillover deployment](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/monthly-bill.jpg)
+
 About 10% savings vs. pure API, with zero operational risk: if the self-host fleet has issues, the API picks up everything above the trough automatically. The discount comes entirely from running 4 replicas at \$0.250/M continuously instead of paying \$0.317/M for those same tokens at the API. The discount could have been bigger, We're leaving money on the table. The \$96K/month going to API spillover is the expensive bucket, every token through it costs \$0.317/M instead of \$0.250/M. If we autoscaled additional self-host capacity during the predictable peak hours (matching the daily peak/trough pattern instead of sitting at the floor 24/7), we could shift a lot of that spillover onto the cheaper self-host rate.
 
 ## The possibilities of financial savings

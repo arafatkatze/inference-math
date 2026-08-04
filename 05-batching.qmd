@@ -51,8 +51,6 @@ This is a positive-feedback collapse. Aggregate here falls off a cliff, and TTFT
 | **Large batch (the plateau)** | No more amortization left, every byte is per-stream | flat | crashes | HBM bandwidth (per-stream KV) |
 | **Cliff** | Working set exceeds VRAM, eviction cascade | collapses | unusable | KV cache memory |
 
-![The four batching regions: linear climb, bend, plateau, and cliff](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/batching-regions-table.jpg)
-
 ![Output throughput per GPU from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/output-throughput-per-gpu.jpg)
 
 ![Median time to first token from load tests on Cline-shaped traffic](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/ttft-p50.jpg)
@@ -96,8 +94,6 @@ Why B=16 over the other obvious candidates:
 We're only showing the math for one batch, B=16, because that was the operating point where we observed the highest utilization without exhausting the cache. There's a separate question we're parking until after this walkthrough: whether running 8 GPUs as one tensor-parallel group is even the right structure: we tested TP4, TP8, and TP16 configs. We'll come back to it once the per-batch math is anchored, because that answer matters more than batch size does.
 
 With this breakdown, you'll get critical SLA values like tokens per second, aggregate output tokens per second, processed throughput per node, cost per million processed tokens, and time to first token. We'll derive each one from first-principles math, then confirm it matches the load test. You should do this exercise for your own config.
-
-![The measured batch-16 configuration and its inference-economics breakdown](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/batch-16-breakdown.jpg)
 
 ## Formula chain
 
@@ -263,6 +259,8 @@ Notice how we calculated most of the critical SLA values here, both from first p
 This example of TP8, C 32 (8 GPUs per replica, 32 concurrent users per replica) is a great for explaining the inference math but not so much for prod work loads. The \$0.42/M number is proper pricing math, but the comparison with the API (\$0.317/M) does not justify the operational complexity of running our own inference. 
 
 The perfect value we actually used was TP4 c=8 (4 GPUs per replica, 8 concurrent users per replica), and the dollar math gets meaningfully better.
+
+![The same eight-GPU box can run one TP8 replica or two higher-throughput TP4 replicas](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/inference-math/tp-sharding.jpg)
 
 The same formula chain at TP4 c=8 gives:
 
