@@ -22,6 +22,8 @@ To self-host a model, you first load its weights onto a GPU. How much memory tha
 
 - Context window: 256K tokens
 
+![Kimi K2.6 model architecture and mixture-of-experts parameter breakdown](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870869/inference-math/model-architecture-params.jpg)
+
 Want to derive these numbers from scratch? Read [Kipply's legendary parameter counting post](https://kipply.github.io/blog/transformer-param-count/). 
 
 If you want some background on transformers architecture you must read: [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) and if you are too tired to read another blog try [LLM Visualizer](https://bbycroft.net/llm) which is the greatest LLM  visualization I have ever seen.

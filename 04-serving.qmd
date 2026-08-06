@@ -13,7 +13,7 @@ So we're taking the full 8-GPU B200 node: 1,536 GB of total VRAM. Here's how tha
 
 That ~956 GB is the budget for actually serving users. The next several sections are how we spend it.
 
-![image](images/vram-breakdown.png)
+![An eight-GPU B200 node provides 1,536 GB of total VRAM over NVLink](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870870/inference-math/b200-node.jpg)
 
 ## Serving the model
 
@@ -56,6 +56,8 @@ At 10–12% real-world MBU* ≈ 312–375 tok/s aggregate decode
 ```
 
 So at *small batch sizes*, a full 8-GPU B200 node serving Kimi K2.6 in FP4 hits a theoretical ceiling of roughly 3,125 tokens per second of aggregate decode. 
+
+![Why decode throughput is constrained by memory bandwidth](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870872/inference-math/decode-bandwidth.jpg)
 
 Decode is sequential so you can't generate token N+1 until token N is done. That's why decode is bandwidth-bound, and why **TPS (tokens per second)** is the metric that decides how fast the output streams. (Exception: [speculative decoding](https://pytorch.org/blog/hitchhikers-guide-speculative-decoding/).)
 
@@ -109,6 +111,8 @@ ridge = peak_flops / peak_bandwidth
 
 So on a B200, a kernel needs to do **~1,250 ops per byte of weight** before compute becomes the bottleneck. Anything less and the math units are sitting idle waiting on HBM.
 
+![The arithmetic-intensity ridge between memory-bound and compute-bound work](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870872/inference-math/arithmetic-intensity-ridge.jpg)
+
 Now look at where decode and prefill land:
 
 - **Decode (batch=1)**: ~2 FLOPs per byte read (one multiply-add per weight value). Deep in memory-bound territory. ~600× below the ridge. This is *why* decode tok/s is dictated by bandwidth, not flops(as i had mentioned before).
@@ -121,7 +125,7 @@ This is the lens to keep in your head for the rest of the blog. Every optimizati
 
 The next concept you need to learn is prefill. Prefill is when the whole prompt the user throws at you gets read in a large parallel [mat mul operation](https://en.wikipedia.org/wiki/Matrix_multiplication) so that the model can "process it" and give you a response (decode). 
 
-![Photo from the [illustrated transformer](https://jalammar.github.io/illustrated-transformer/)](images/illustrated-transformer.png)
+![Photo from the [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870873/inference-math/illustrated-transformer.jpg)
 
 ## Why can you do prefill in parallel?
 
@@ -167,6 +171,8 @@ In practice, two things change this number by a lot in different directions:
 
 At Cline, our system prompt is small, roughly 3–4K tokens, and most of the tokens come from file reads/searches over the back-and-forth conversation. Even when total context is 80K, the actual *new* tokens being prefilled on a given turn are usually 8–10K, mostly from file reads. 
 
+![Successive agent turns reuse the matching cached prefix and prefill only new content](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870874/inference-math/prefix-cache-reuse.jpg)
+
 ## KV Cache: where the 956 GB actually goes
 
 Remember that ~956 GB of free VRAM we left in the bank earlier? This is where we spend it.
@@ -175,13 +181,11 @@ Here's the core problem KV cache solves. Every time the model decodes a new toke
 
 The fix is simple: K and V from past tokens are deterministic functions of those tokens, and the model weights don't change. So the K and V you compute at step 5 are literally the same numbers you'd compute again at step 6, step 7, step 10. Compute once, keep in VRAM, read back on every future step.
 
-![image](images/kv-cache-intuition-1.png)
+![KV cache appends one new key/value pair at each decode step and reuses the rest](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870874/inference-math/kv-cache-append.jpg)
 
 The picture above is the main intuition. 
 
 **Insight 2**: the next token's attention only needs the *new* token's query vector and *all past* key/value vectors. New Q every step, but the Ks and Vs from prior steps are reusable forever.
-
-![image](images/kv-cache-intuition-2.png)
 
 So the cache works like this: on token 5, you generate K_5 and V_5 fresh and append them to the K/V buffers. Tokens 1–4 get pulled from cache. On token 6, you append K_6 and V_6 and pull tokens 1–5 from cache. One new pair per step, never recomputed. That's the whole game.
 

@@ -18,6 +18,8 @@ weight_bytes = 1,000,000,000,000 × 0.5 byte = 500 GB
 
 So **3 B200s** technically fit the weights of FP4 quantized model. That's the floor and its enough to load the model into VRAM and nothing more.
 
+![Quantization changes the model's memory requirement and the number of B200s needed](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870871/inference-math/quantization-cost-chain.jpg)
+
 ## Quantization and Quality
 
 Quantization is a trade off between price and quality. On the pricing side, every number downstream of this section is linear in bytes-per-param. FP4 puts the weights at 500 GB; FP8 doubles that to 1 TB (you'd need 6 B200s, not 3); BF16 doubles it again. FP4 is the cheapest tier that still ships acceptable quality on modern quantization-aware models, which is why we use it. If your evals say FP4 hurts your workload, redo the chain at FP8  as the math still works, it just costs more. Note: FP4 here means NVFP4 specifically, Blackwell's native 4-bit format. And we'll use "FP4" throughout the blog for brevity.

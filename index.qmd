@@ -1,5 +1,7 @@
 # Preface {.unnumbered}
 
+![GPU hardware is the fixed-cost foundation of self-hosted inference](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870868/inference-math/hero-banner.jpg)
+
 If you believe that cheap open weight models are the future then this blog is for you, we all know the why, but I will show you the how grounded in the economics behind it.
 
 I wrote this because I can’t find this information in this form anywhere else. This is a single and arguably the only post that covers both the math of LLM inference and the dollars, grounded in production traffic and real numbers from inference provider negotiations.
