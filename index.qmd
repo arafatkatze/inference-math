@@ -1,3 +1,12 @@
+---
+description: "A guide to self-hosting large language models, from choosing GPUs and batching requests to sizing a fleet and comparing real inference bills."
+format:
+  html:
+    include-in-header:
+      text: |
+        <link rel="canonical" href="https://arafatkatze.com/inference-math/">
+---
+
 # Preface {.unnumbered}
 
 ![GPU hardware is the fixed-cost foundation of self-hosted inference](https://res.cloudinary.com/dozxd4znm/image/upload/q_auto,f_auto,c_limit,w_1600/v1785870868/inference-math/hero-banner.jpg)
